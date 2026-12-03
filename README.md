@@ -12,7 +12,7 @@ them. Each folder is one skill; Claude Code finds it by its `SKILL.md`.
 | `vulnerability-scanner` | Security audits, including apps built on LLMs, agents and MCP servers |
 | `senior-backend` | General backend guidance. Its three scripts are placeholders that report no findings |
 
-The repository is private, so git asks you to sign in to GitHub the first
+If this repository is private, git asks you to sign in to GitHub the first
 time you clone it on a computer.
 
 ## Use them in every project on your computer
