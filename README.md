@@ -1,170 +1,269 @@
-# Claude skills
+# Claude skills and plugins
 
-Six skills for Claude Code, kept in one repository so any project can use
-them. Each top-level folder is one skill; Claude Code finds it by its
-`SKILL.md`. The repository is also a plugin marketplace: see
-[Plugins](#plugins).
+Deep-RB's Claude Code skills and plugins, in one repository. It is a plugin
+marketplace named `claude-skills`: Claude Code installs from it with one
+command per plugin, and updates from it.
 
-| Skill | Use it for |
+| Folder | What it holds |
 |---|---|
-| `frontend-design` | Choosing a look for a page: palette, type and layout that don't read as a template |
-| `ui-ux-pro-max` | Searchable design data: styles, palettes, font pairings, UX rules, per-stack guidance |
-| `senior-frontend` | Building or changing UI: reuse the project's components, cover every state, check it in a browser |
-| `code-reviewer` | Reviewing a diff, branch or pull request for real bugs, ranked by severity |
-| `vulnerability-scanner` | Security audits, including apps built on LLMs, agents and MCP servers |
-| `senior-backend` | General backend guidance. Its three scripts are placeholders that report no findings |
+| `skills/` | Six skills, one folder each. Together they are the `agency-skills` plugin |
+| `plugins/gsc/` | The `gsc` plugin: Google Search Console |
+| `.claude-plugin/marketplace.json` | The marketplace: lists `agency-skills`, `gsc` and `seo-toolkit` |
 
-If this repository is private, git asks you to sign in to GitHub the first
-time you clone it on a computer.
+`seo-toolkit` is [Claude SEO](https://github.com/AgriciDaniel/claude-seo) by
+AgriciDaniel. It isn't copied into this repository: the marketplace installs it
+from its own repository, pinned to commit `b209a09` (version 2.7.1), which was
+reviewed before it was added. It is listed as `seo-toolkit` because Claude Code
+reserves plugin names that start with `claude-`.
 
-## Use them in every project on your computer
+All commands below work the same in PowerShell, Terminal or any other shell.
+They need [Claude Code](https://code.claude.com/docs/en/setup) on your computer.
 
-Claude Code loads personal skills from `~/.claude/skills` in every project.
-If you don't have that folder yet, clone this repository as that folder.
+## Install everything
 
-macOS or Linux:
+### On your computer, for every project
 
-```bash
-git clone https://github.com/Deep-RB/claude-skills.git ~/.claude/skills
+Run once per computer:
+
+```
+claude plugin marketplace add Deep-RB/claude-skills
+claude plugin install agency-skills@claude-skills
+claude plugin install seo-toolkit@claude-skills
+claude plugin install gsc@claude-skills --config "client_secrets_file=FULL_PATH_TO_client_secrets.json"
 ```
 
-Windows (PowerShell):
+Then restart Claude Code. Put the full path to your Google credentials file in
+the last line, for example `C:\Users\you\Documents\client_secrets.json` or
+`/Users/you/Documents/client_secrets.json`, or leave that line out if you don't
+use Search Console. [gsc](#gsc) says how to get the file.
 
-```powershell
-git clone https://github.com/Deep-RB/claude-skills.git "$HOME\.claude\skills"
+### In one project, shared with everyone who opens it
+
+Run from the project's folder:
+
+```
+claude plugin marketplace add Deep-RB/claude-skills --scope project
+claude plugin install agency-skills@claude-skills --scope project
+claude plugin install seo-toolkit@claude-skills --scope project
 ```
 
-To get updates later, pull in that folder:
+This writes the marketplace and the two plugins into the project's
+`.claude/settings.json`. Commit that file: anyone who opens the project in
+Claude Code is then offered the same plugins. `gsc` stays a per-computer
+install, because each person signs in to Google with their own file.
 
-```bash
-git -C ~/.claude/skills pull
+### Get updates
+
+```
+claude plugin marketplace update claude-skills
+claude plugin update agency-skills@claude-skills
+claude plugin update seo-toolkit@claude-skills
+claude plugin update gsc@claude-skills
 ```
 
-```powershell
-git -C "$HOME\.claude\skills" pull
+`seo-toolkit` only changes when the pinned commit in
+`.claude-plugin/marketplace.json` is moved, after reviewing what changed
+upstream.
+
+### See, change or remove
+
+```
+claude plugin list
+claude plugin details <plugin>@claude-skills
+claude plugin uninstall <plugin>@claude-skills
 ```
 
-If you already have a `~/.claude/skills` folder, clone this repository
-somewhere else and copy the skill folders in. Repeat the copy after each pull.
+## agency-skills
 
-```bash
-git clone https://github.com/Deep-RB/claude-skills.git ~/claude-skills
-for d in ~/claude-skills/*/; do [ -f "$d/SKILL.md" ] && cp -r "$d" ~/.claude/skills/; done
-```
+Six general skills. Claude uses one by itself when a request matches it; to
+call one by name, type its command in Claude Code.
 
-```powershell
-git clone https://github.com/Deep-RB/claude-skills.git "$HOME\claude-skills"
-Get-ChildItem "$HOME\claude-skills" -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | Copy-Item -Destination "$HOME\.claude\skills" -Recurse -Force
-```
-
-## Add them to one project
-
-Claude Code on the web runs in a fresh container that only has the project's
-own repository, so personal skills don't reach it. For those sessions, copy the
-skills into the project's `.claude/skills` folder and commit them. Run this from
-the project's root folder.
-
-```bash
-git clone --depth 1 https://github.com/Deep-RB/claude-skills.git /tmp/claude-skills
-mkdir -p .claude/skills
-for d in /tmp/claude-skills/*/; do [ -f "$d/SKILL.md" ] && cp -r "$d" .claude/skills/; done
-git add .claude/skills
-```
-
-```powershell
-git clone --depth 1 https://github.com/Deep-RB/claude-skills.git "$env:TEMP\claude-skills"
-New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Get-ChildItem "$env:TEMP\claude-skills" -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | Copy-Item -Destination .claude\skills -Recurse -Force
-git add .claude/skills
-```
-
-Then commit. To take only some skills, copy just those folders.
-
-## Plugins
-
-This repository is a Claude Code plugin marketplace named `claude-skills`.
-A plugin installs with one command, works in every project on that computer,
-and updates from here.
-
-| Plugin | What it adds |
+| Command | Use it for |
 |---|---|
-| `gsc` | Google Search Console: search analytics, URL inspection, indexing and sitemaps. Read-only. Four skills: `/gsc:seo-weekly-report`, `/gsc:indexing-audit`, `/gsc:cannibalization-check`, `/gsc:content-opportunities` |
+| `/agency-skills:frontend-design` | Choosing a look for a page: palette, type and layout that don't read as a template |
+| `/agency-skills:ui-ux-pro-max` | Searchable design data: styles, palettes, font pairings, UX rules, guidance per stack |
+| `/agency-skills:senior-frontend` | Building or changing UI: reuse the project's components, cover every state, check it in a browser |
+| `/agency-skills:senior-backend` | General backend guidance. Its three scripts are placeholders that report no findings |
+| `/agency-skills:code-reviewer` | Reviewing a diff, branch or pull request for real bugs, ranked by severity |
+| `/agency-skills:vulnerability-scanner` | Security audits, including apps built on LLMs, agents and MCP servers |
 
-Plugins run on your own computer. Claude Code on the web can't use `gsc`,
-because the server signs in to Google through a browser on the machine it
-runs on.
+Examples:
 
-### Install gsc
+```
+/agency-skills:code-reviewer review my uncommitted changes
+/agency-skills:frontend-design redesign the pricing page
+/agency-skills:vulnerability-scanner audit this project before launch
+```
 
-Once per computer, you need:
+- `ui-ux-pro-max` needs Python 3. Its recommendations come from generic data,
+  so on a project with its own design system, keep the project's colours and
+  fonts and use the skill for its UX rules.
+- `senior-frontend`'s browser checker needs Node.js 18 or newer and
+  Playwright, and saves screenshots to `.ui-check/`: add that to the
+  project's `.gitignore`.
+
+## seo-toolkit
+
+Claude SEO: 29 skills and 20 agents for audits, technical SEO, content,
+schema, local SEO, backlinks and AI search.
+
+**Needs:** Python 3.11 to 3.14, and Node.js on your `PATH` (its hooks run
+through `node`). The first time, run:
+
+```
+/seo-toolkit:seo setup
+```
+
+It builds its own Python environment and Chromium in the plugin's data folder
+(`AppData\Local` on Windows) and changes nothing else on the computer.
+`/seo-toolkit:seo doctor` checks that set-up without changing anything.
+
+**Cost:** it adds about 5,200 tokens to every session, and a full audit runs
+up to 20 agents at once. Install it in the projects that need it (the project
+install above) rather than everywhere, if that matters to you.
+
+Commands. Every one starts with `/seo-toolkit:seo`, for example
+`/seo-toolkit:seo audit https://example.com`. You can also ask in plain words,
+such as "run an SEO audit of https://example.com".
+
+| Command | What it does |
+|---|---|
+| `setup` | Create or refresh its Python runtime and Chromium |
+| `doctor` | Check the runtime without changing anything |
+| `audit <url>` | Full website audit with parallel agents |
+| `page <url>` | Deep single-page analysis |
+| `plan <type>` | SEO strategy for saas, local, ecommerce, publisher or agency |
+| `technical <url>` | Technical SEO audit across 9 categories |
+| `sitemap <url>` or `sitemap generate` | Analyse or generate XML sitemaps |
+| `images <url>` | Image optimisation |
+| `hreflang <url>` | Hreflang and international SEO |
+| `programmatic <url>` | Programmatic SEO analysis and planning |
+| `google [command]` | Google APIs: Search Console, PageSpeed, CrUX, Indexing, GA4, PDF reports |
+| `drift baseline <url>`, `drift compare <url>`, `drift history <url>` | Track SEO changes over time |
+| `content <url>` | E-E-A-T and content quality |
+| `content-brief <topic>` | Content brief: target keywords, outline, internal links |
+| `cluster <keyword>` | Group keywords by what ranks for them |
+| `sxo <url>` | Search experience: page type, user stories, personas |
+| `flow [stage]` | FLOW framework prompts |
+| `competitor-pages <url>` | Competitor comparison pages |
+| `schema <url>` | Detect, validate and generate Schema.org markup |
+| `geo <url>` | AI Overviews and generative engine optimisation |
+| `agentic <url>` | How well AI agents can use the site: llms.txt, Markdown, WebMCP |
+| `local <url>` | Local SEO: Google Business Profile, citations, reviews, map pack |
+| `maps [command]` | Maps: geo-grid, Business Profile audit, reviews, competitors |
+| `backlinks <url>` | Backlink profile from Moz, Bing and Common Crawl |
+| `ecommerce <url>` | E-commerce SEO and marketplaces |
+
+Optional extensions need their own API keys: `image-gen`, `seranking`,
+`profound`, `bing` and `unlighthouse` (which runs locally). See the
+[Claude SEO README](https://github.com/AgriciDaniel/claude-seo) for each one.
+Its [privacy page](https://github.com/AgriciDaniel/claude-seo/blob/main/PRIVACY.md)
+lists every service it can contact; without keys it fetches the sites you
+audit, Common Crawl's public files, and Claude Code's own web search.
+
+Its hooks are guards, not tracking: they block reads of its credential stores,
+hold paid DataForSEO calls to a daily budget, allow only read-only PostHog
+queries, and check schema markup after edits.
+
+## gsc
+
+Google Search Console in Claude Code, read-only: search analytics, URL
+inspection, indexing and sitemaps. It runs
+[mcp-search-console](https://github.com/AminForou/mcp-gsc) 0.4.2 by Amin
+Foroutan, whose PyPI release was checked against its source code. Tools that
+add or delete sites and sitemaps stay off.
+
+**Needs, once per computer:**
 
 - **uv**, which downloads and runs the server. macOS or Linux:
-  `curl -LsSf https://astral.sh/uv/install.sh | sh`; Windows (PowerShell):
+  `curl -LsSf https://astral.sh/uv/install.sh | sh`. Windows (PowerShell):
   `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.
 - **A Google OAuth client secrets file.** In Google Cloud Console, enable the
   Search Console API, then under Credentials create an OAuth client ID of type
   *Desktop app* and download its JSON. On the OAuth consent screen, add your
   Google account under Test users. Keep the file out of every git repository.
 
-Then run these two commands, with the full path to your file:
+**Install** (the last line of [Install everything](#install-everything)):
 
-```bash
-claude plugin marketplace add Deep-RB/claude-skills
-claude plugin install gsc@claude-skills --config "client_secrets_file=/full/path/to/client_secrets.json"
 ```
-
-On Windows the path looks like
-`C:\Users\you\Documents\client_secrets.json`, with single backslashes.
+claude plugin install gsc@claude-skills --config "client_secrets_file=FULL_PATH_TO_client_secrets.json"
+```
 
 Restart Claude Code. The first time it uses a Search Console tool, a browser
 window opens for you to sign in to Google; the login is then saved on that
-computer. To check the server, run `claude mcp list`: it shows
-`plugin:gsc:search-console` as connected.
+computer. `claude mcp list` shows `plugin:gsc:search-console` as connected.
 
-If you added the server by hand before, remove that copy so its tools aren't
-listed twice:
+| Command | What it does |
+|---|---|
+| `/gsc:seo-weekly-report` | The last 28 days against the 28 before: totals, top 10 queries, queries whose clicks fell more than 20% |
+| `/gsc:indexing-audit` | Index status of your 20 most-visible pages, with a prioritised fix list |
+| `/gsc:cannibalization-check` | Queries where several of your pages compete, and which page to keep |
+| `/gsc:content-opportunities` | Queries on page 2 with many impressions and few clicks: the quickest wins |
+
+Or ask in plain words: "List my GSC properties", "Show the top queries for
+example.com over the last 28 days", "Is https://example.com/page indexed?".
+
+- To change the credentials path later:
+  `claude plugin configure gsc@claude-skills`.
+- If you added the server by hand before, remove that copy so its tools aren't
+  listed twice: `claude mcp remove gsc --scope user`.
+- The Claude desktop app's chats don't use Claude Code plugins. For those, add
+  the server to the app's config under Settings, Developer, Edit Config.
+
+## Claude Code on the web
+
+Cloud sessions run on Anthropic's machines, not your computer, so plugins
+installed on your computer don't reach them. `gsc` can't work there at all,
+because it signs in to Google through a browser on the machine it runs on.
+
+The six skills in `skills/` work in cloud sessions as plain skills. Either
+have the cloud environment's setup script copy them in at the start of every
+session:
 
 ```bash
-claude mcp remove gsc --scope user
+rm -rf /tmp/claude-skills
+if GIT_TERMINAL_PROMPT=0 timeout 120 git clone -q --depth 1 https://github.com/Deep-RB/claude-skills.git /tmp/claude-skills; then
+  mkdir -p "${HOME:-/root}/.claude/skills"
+  for d in /tmp/claude-skills/skills/*/ /tmp/claude-skills/*/; do
+    if [ -f "$d/SKILL.md" ]; then cp -r "$d" "${HOME:-/root}/.claude/skills/" || echo "claude-skills: copy of $d failed" >&2; fi
+  done
+else
+  echo "claude-skills: download failed, skipping" >&2
+fi
 ```
 
-To change the file path later: `claude plugin configure gsc@claude-skills`,
-or `/plugin configure gsc@claude-skills` inside Claude Code.
-
-### Update plugins
+or copy them into a project's `.claude/skills` folder and commit them. From
+the project's folder, on macOS or Linux:
 
 ```bash
-claude plugin marketplace update claude-skills
-claude plugin update gsc@claude-skills
+git clone --depth 1 https://github.com/Deep-RB/claude-skills.git /tmp/claude-skills
+mkdir -p .claude/skills
+cp -r /tmp/claude-skills/skills/*/ .claude/skills/
 ```
 
-The server is pinned to `mcp-search-console` 0.4.2, whose PyPI release was
-checked against its source code. Tools that add or delete sites and sitemaps
-stay off. To move to a newer release, change the version in
-`plugins/gsc/.mcp.json` after reading what changed.
+On Windows (PowerShell):
 
-## Notes
+```powershell
+git clone --depth 1 https://github.com/Deep-RB/claude-skills.git "$env:TEMP\claude-skills"
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Get-ChildItem "$env:TEMP\claude-skills\skills" -Directory | Copy-Item -Destination .claude\skills -Recurse -Force
+```
 
-- `ui-ux-pro-max` needs Python 3. Its `SKILL.md` gives script paths as
-  `.claude/skills/ui-ux-pro-max/scripts/...`; installed in `~/.claude/skills`,
-  the scripts are under that folder instead. Its recommendations come from
-  generic data, so on a project with its own design system, keep the project's
-  colours and fonts and use the skill for the UX rules.
-- `senior-frontend`'s browser checker needs Node 18 or newer and Playwright. It
-  saves screenshots to `.ui-check/` in the folder you run it from; add
-  `.ui-check/` to that project's `.gitignore`.
+Skills copied this way are called by their plain names, such as
+`/code-reviewer`, and are updated by copying again.
 
 ## Where they came from
 
-All six are copied from
-[davila7/claude-code-templates](https://github.com/davila7/claude-code-templates)
-at commit `592c28d`, folder `cli-tool/components/skills/`, unchanged apart from
-line endings. `frontend-design` is under the Apache License 2.0, in its own
-`LICENSE.txt`. The other five are covered by that repository's MIT License, in
-`LICENSE-claude-code-templates`; `senior-frontend/references/NOTICE.md` lists
-the sources it adapts.
-
-The `gsc` plugin runs [mcp-search-console](https://github.com/AminForou/mcp-gsc)
-by Amin Foroutan, and its four skills are copied unchanged from that
-repository at commit `fb2330c`. Both are under the MIT License, in
-`plugins/gsc/LICENSE`.
+- The six skills in `skills/` are copied from
+  [davila7/claude-code-templates](https://github.com/davila7/claude-code-templates)
+  at commit `592c28d`, folder `cli-tool/components/skills/`, unchanged apart
+  from line endings. `frontend-design` is under the Apache License 2.0, in its
+  own `LICENSE.txt`; the other five are under that repository's MIT License, in
+  `skills/LICENSE-claude-code-templates`.
+  `skills/senior-frontend/references/NOTICE.md` lists the sources it adapts.
+- `gsc` runs [mcp-search-console](https://github.com/AminForou/mcp-gsc) by
+  Amin Foroutan, and its four skills are copied unchanged from that repository
+  at commit `fb2330c`. Both are under the MIT License, in `plugins/gsc/LICENSE`.
+- `seo-toolkit` is installed from
+  [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) at
+  commit `b209a0976b2bf5b1363c537c2505a53c2680316f`, under the MIT License.

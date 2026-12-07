@@ -1,0 +1,11 @@
+{
+  "name": "agency-skills",
+  "version": "1.0.0",
+  "description": "Six general skills: frontend-design, ui-ux-pro-max, senior-frontend, senior-backend, code-reviewer and vulnerability-scanner, from claude-code-templates.",
+  "author": {
+    "name": "Deep-RB"
+  },
+  "homepage": "https://github.com/Deep-RB/claude-skills",
+  "skills": "./",
+  "license": "MIT AND Apache-2.0"
+}

@@ -6,9 +6,23 @@
   },
   "plugins": [
     {
+      "name": "agency-skills",
+      "source": "./skills",
+      "description": "Six general skills: frontend-design, ui-ux-pro-max, senior-frontend, senior-backend, code-reviewer, vulnerability-scanner."
+    },
+    {
       "name": "gsc",
       "source": "./plugins/gsc",
       "description": "Google Search Console: search analytics, URL inspection, indexing and sitemaps, plus four SEO report skills. Read-only."
+    },
+    {
+      "name": "seo-toolkit",
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-seo",
+        "sha": "b209a0976b2bf5b1363c537c2505a53c2680316f"
+      },
+      "description": "Claude SEO 2.7.1 by AgriciDaniel: 29 SEO skills and 20 agents for audits, technical SEO, content, schema, local, backlinks and AI search. Pinned to a reviewed commit."
     }
   ]
 }
