@@ -37,6 +37,21 @@ the last line, for example `C:\Users\you\Documents\client_secrets.json` or
 `/Users/you/Documents/client_secrets.json`, or leave that line out if you don't
 use Search Console. [gsc](#gsc) says how to get the file.
 
+### Installed, but off until you ask for it
+
+To have everything installed without any of it loading, run the commands
+above, then switch all three off:
+
+```
+claude plugin disable agency-skills@claude-skills
+claude plugin disable seo-toolkit@claude-skills
+claude plugin disable gsc@claude-skills
+```
+
+A plugin that is off stays installed, but its skills, agents, hooks and
+servers don't load and it adds nothing to your sessions. Turn one on where you
+need it: see [Turn plugins on and off](#turn-plugins-on-and-off).
+
 ### In one project, shared with everyone who opens it
 
 Run from the project's folder:
@@ -64,6 +79,22 @@ claude plugin update gsc@claude-skills
 `seo-toolkit` only changes when the pinned commit in
 `.claude-plugin/marketplace.json` is moved, after reviewing what changed
 upstream.
+
+### Turn plugins on and off
+
+| To | Run |
+|---|---|
+| Turn a plugin on in the current project only | `claude plugin enable <plugin>@claude-skills --scope local` |
+| Turn it off again in that project | `claude plugin disable <plugin>@claude-skills --scope local` |
+| Turn a plugin on in every project | `claude plugin enable <plugin>@claude-skills` |
+| Turn it off everywhere | `claude plugin disable <plugin>@claude-skills` |
+| See which are on | `claude plugin list` |
+
+`<plugin>` is `agency-skills`, `seo-toolkit` or `gsc`. Run the project-only
+commands from the project's folder. They write `.claude/settings.local.json`,
+which is personal: keep it out of git. A change applies to sessions you start
+afterwards, so start a new session after switching. You can also ask Claude to
+run one of these commands for you; it applies from your next session.
 
 ### See, change or remove
 
