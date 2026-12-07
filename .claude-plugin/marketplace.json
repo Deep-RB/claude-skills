@@ -1,0 +1,14 @@
+{
+  "name": "claude-skills",
+  "description": "Deep-RB's Claude Code plugins",
+  "owner": {
+    "name": "Deep-RB"
+  },
+  "plugins": [
+    {
+      "name": "gsc",
+      "source": "./plugins/gsc",
+      "description": "Google Search Console: search analytics, URL inspection, indexing and sitemaps, plus four SEO report skills. Read-only."
+    }
+  ]
+}

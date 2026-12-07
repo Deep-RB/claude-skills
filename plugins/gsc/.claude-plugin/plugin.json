@@ -1,0 +1,18 @@
+{
+  "name": "gsc",
+  "version": "1.0.0",
+  "description": "Google Search Console for Claude Code: search analytics, URL inspection, indexing and sitemaps, plus four SEO report skills. Runs mcp-search-console 0.4.2 by Amin Foroutan, read-only.",
+  "author": {
+    "name": "Deep-RB"
+  },
+  "homepage": "https://github.com/AminForou/mcp-gsc",
+  "license": "MIT",
+  "userConfig": {
+    "client_secrets_file": {
+      "type": "file",
+      "title": "Google OAuth client secrets file",
+      "description": "Full path to the client_secrets.json you downloaded from Google Cloud Console (an OAuth client ID of type Desktop app).",
+      "required": true
+    }
+  }
+}
